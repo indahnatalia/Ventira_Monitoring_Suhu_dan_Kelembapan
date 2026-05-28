@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ventira | Smart Broiler Monitoring</title>
+    <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+
+    <div id="login-screen" class="screen-container">
+        <div class="login-box">
+            <h1>VENTIRA</h1>
+            <p>Sistem Pemantauan Kandang Pintar</p>
+            <div class="input-group">
+                <i class="fa-solid fa-envelope"></i>
+                <input type="email" id="email" placeholder="Email Admin" required>
+            </div>
+            <div class="input-group">
+                <i class="fa-solid fa-lock"></i>
+                <input type="password" id="password" placeholder="Password" required>
+            </div>
+            <button id="btnLogin" onclick="login()">Masuk ke Dashboard</button>
+            <p id="login-error" class="error-msg"></p>
+        </div>
+    </div>
+
+    <div id="app-screen" class="screen-container" style="display: none;">
+
+        <div class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-leaf"></i>
+                <h2>VENTIRA</h2>
+            </div>
+            <div class="nav-links">
+                <div class="menu active" onclick="switchTab('dashboard')">
+                    <i class="fa-solid fa-gauge"></i> Dashboard
+                </div>
+                <div class="menu" onclick="switchTab('grafik')">
+                    <i class="fa-solid fa-chart-line"></i> Grafik Historis
+                </div>
+                <div class="menu" onclick="switchTab('settings')">
+                    <i class="fa-solid fa-sliders"></i> Pengaturan Sistem
+                </div>
+                <div class="menu" onclick="switchTab('export')">
+                    <i class="fa-solid fa-file-excel"></i> Export Data
+                </div>
+                <div class="menu" onclick="switchTab('about')">
+                    <i class="fa-solid fa-circle-info"></i> About Us
+                </div>
+                <div class="menu" onclick="switchTab('contact')">
+                    <i class="fa-solid fa-envelope"></i> Contact
+                </div>
+            </div>
+            <div class="logout-btn" onclick="logout()">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </div>
+        </div>
+
+        <div class="main">
+
+            <div class="header">
+                <h1 id="page-title">Dashboard Aktual</h1>
+                <div class="user-profile"><i class="fa-solid fa-circle-user"></i> Admin</div>
+            </div>
+
+            <div id="view-dashboard" class="content-view active">
+                <div id="dynamic-node-container" class="node-grid-container">
+                    <div class="loading-state">
+                        <i class="fa-solid fa-spinner fa-spin"></i>
+                        <p>Memindai Node Sensor di Cloud...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-grafik" class="content-view" style="display: none;">
+                
+                <div class="time-range-bar">
+                    <span class="time-range-label"><i class="fa-solid fa-clock"></i> Tampilan:</span>
+                    <div class="time-range-buttons">
+                        <button class="range-btn active" onclick="gantiRange('10min', this)">10 Menit</button>
+                        <button class="range-btn" onclick="gantiRange('30min', this)">30 Menit</button>
+                        <button class="range-btn" onclick="gantiRange('1hour', this)">1 Jam</button>
+                        <button class="range-btn" onclick="gantiRange('all', this)">Semua</button>
+                    </div>
+                    <span class="time-range-info" id="rangeInfo">Menampilkan 20 data terakhir</span>
+                </div>
+
+                <div id="dynamic-chart-container" class="chart-grid-container">
+                    <div class="loading-state">
+                        <i class="fa-solid fa-spinner fa-spin"></i>
+                        <p>Menunggu data sensor masuk...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-settings" class="content-view" style="display: none; width: 100%;">
+                <div class="advanced-grid">
+
+                    <div class="card advanced-card">
+                        <div class="card-header-v2">
+                            <div class="card-icon-title"><i class="fa-solid fa-microchip"></i><h2>Status Alat Saat Ini</h2></div>
+                        </div>
+                        <ul style="list-style: none; line-height: 2.4; margin-top: 15px; color: #ccc;">
+                            <li>Suhu Target Aktif: <strong id="infoSuhuTarget" style="color: #deff9a;">--</strong></li>
+                            <li>PWM Kipas Exhaust: <strong id="infoKipas" style="color: #deff9a;">--</strong></li>
+                            <li>Status Lampu Pemanas: <strong id="infoPemanas" style="color: #deff9a;">--</strong></li>
+                            <li>Koneksi Telegram: <strong id="infoTelegram">--</strong></li>
+                        </ul>
+                    </div>
+
+                    <div class="card advanced-card">
+                        <div class="card-header-v2">
+                            <div class="card-icon-title"><i class="fa-solid fa-temperature-half"></i><h2>Ambang Batas Suhu</h2></div>
+                        </div>
+                        <div class="form-container-v2" style="margin-top: 15px;">
+                            <div class="form-group-v2">
+                                <label for="suhuTarget">
+                                    <span>Suhu Ideal Target Kandang</span>
+                                    <small>Nilai acuan pusat (poros) logika fuzzy kontroler (20°C - 35°C)</small>
+                                </label>
+                                <div class="input-wrapper-v2">
+                                    <input type="number" id="suhuTarget" step="0.1" placeholder="28.0">
+                                    <span class="unit-addon">°C</span>
+                                </div>
+                            </div>
+                            <button class="btn-primary-v2" onclick="simpanSuhuTarget()">
+                                <i class="fa-solid fa-floppy-disk"></i> Simpan Suhu Target
+                            </button>
+                            <div id="statusSuhu" class="status-message-v2"></div>
+                        </div>
+                    </div>
+
+                    <div class="card advanced-card" style="grid-column: span 2;">
+                        <div class="card-header-v2">
+                            <div class="card-icon-title">
+                                <i class="fa-brands fa-telegram" style="color: #0088cc;"></i>
+                                <h2>Konfigurasi Notifikasi Telegram Alert</h2>
+                            </div>
+                        </div>
+                        <p class="card-subtitle-v2" style="margin-top: 5px;">Koneksikan sistem alarm otomatis ke aplikasi smartphone peternak secara real-time.</p>
+                        <div class="form-container-v2">
+                            <div class="date-range-grid-v2">
+                                <div class="form-group-v2">
+                                    <label for="telegramToken"><span>Telegram Bot Token</span></label>
+                                    <div class="input-wrapper-v2">
+                                        <input type="password" id="telegramToken" placeholder="Masukkan token API bot">
+                                        <button type="button" class="btn-toggle-view" onclick="toggleInputVisibility('telegramToken')"><i class="fa-solid fa-eye"></i></button>
+                                    </div>
+                                </div>
+                                <div class="form-group-v2">
+                                    <label for="telegramChatID"><span>Telegram Chat ID</span></label>
+                                    <div class="input-wrapper-v2">
+                                        <input type="text" id="telegramChatID" placeholder="Masukkan ID chat/grup tujuan">
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 15px; margin-top: 10px;">
+                                <button class="btn-primary-v2" onclick="simpanTelegram()" style="flex: 1;"><i class="fa-solid fa-shield-cat"></i> Simpan Kredensial</button>
+                                <button class="btn-success-v2" onclick="testTelegram()" style="flex: 1;"><i class="fa-solid fa-paper-plane"></i> Test Kirim Pesan</button>
+                            </div>
+                            <div id="statusTelegram" class="status-message-v2"></div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div id="view-export" class="content-view" style="display: none; width: 100%;">
+                <div class="card advanced-card">
+                    <div class="card-header-v2">
+                        <div class="card-icon-title">
+                            <i class="fa-solid fa-file-excel" style="color: #2e7559;"></i>
+                            <h2>Pusat Ekspor Laporan Kerja (.xlsx)</h2>
+                        </div>
+                    </div>
+                    <p class="card-subtitle-v2" style="margin-top: 5px;">Unduh seluruh rekaman riwayat sensor dari buffer sesi berjalan ke spreadsheet Microsoft Excel — satu sheet per node sensor.</p>
+                    
+                    <div class="form-container-v2" style="margin-top: 15px;">
+                        
+                        <div style="display: flex; gap: 25px; margin-bottom: 5px; color: #ccc; font-weight: 600;">
+                            <label style="cursor:pointer;"><input type="checkbox" id="exportSuhu" checked style="accent-color: var(--primary);"> Data Suhu</label>
+                            <label style="cursor:pointer;"><input type="checkbox" id="exportKelembapan" checked style="accent-color: var(--primary);"> Data Kelembapan</label>
+                            <label style="cursor:pointer;"><input type="checkbox" id="exportAktuator" checked style="accent-color: var(--primary);"> Status Aktuator</label>
+                        </div>
+                        
+                        <div class="form-group-v2" style="margin-top: 10px;">
+                            <label for="exportTimeRange">
+                                <span>Filter Rentang Waktu Log</span>
+                                <small>Pilih rentang waktu untuk membatasi ukuran file Excel yang akan diunduh.</small>
+                            </label>
+                            <div class="input-wrapper-v2">
+                                <select id="exportTimeRange">
+                                    <option value="all">Semua Data Sesi Berjalan (Default)</option>
+                                    <option value="1">1 Jam Terakhir</option>
+                                    <option value="2">2 Jam Terakhir</option>
+                                    <option value="5">5 Jam Terakhir</option>
+                                    <option value="12">12 Jam Terakhir</option>
+                                    <option value="24">24 Jam Terakhir</option>
+                                </select>
+                                <i class="fa-solid fa-chevron-down select-icon"></i>
+                            </div>
+                        </div>
+
+                        <div class="info-box-v2" style="margin-top: 5px;">
+                            <i class="fa-solid fa-circle-info"></i>
+                            <p>Semua node sensor yang aktif akan diekspor ke sheet terpisah secara otomatis. Semakin lama sesi berjalan, semakin lengkap datanya.</p>
+                        </div>
+                        <button class="btn-success-v2" onclick="exportCurrentSession()">
+                            <i class="fa-solid fa-cloud-arrow-down"></i> Unduh Laporan Sesi Ini
+                        </button>
+                        <div id="exportStatus" class="status-message-v2"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-about" class="content-view" style="display: none;">
+                <div class="card text-card">
+                    <h2>Tentang Proyek Ventira</h2>
+                    <p>Ventira adalah purwarupa sistem cerdas untuk pemantauan iklim mikro pada kandang ayam <i>broiler</i>. Proyek ini dirancang menggunakan teknologi <strong>Internet of Things (IoT)</strong> dengan mikrokontroler ESP32 yang terhubung ke cloud database Firebase.</p>
+                    <p>Sistem ini terdiri dari struktur <strong>Multi-node Sensor Modular</strong> yang mengukur suhu dan kelembapan secara real-time, serta <strong>1 Node Controller</strong> yang mengatur kipas exhaust dan lampu pemanas menggunakan algoritma <strong>Fuzzy Logic</strong>.</p>
+                    <p>Tujuan utama dari sistem ini adalah mengurangi angka mortalitas ayam dan meningkatkan efisiensi peternak melalui kendali otomasi berbasis kecerdasan buatan.</p>
+                    <p style="margin-top: 20px; font-size: 14px; color: #deff9a;"><i class="fa-solid fa-microchip"></i> Teknologi: ESP32 + Firebase + Fuzzy Logic + Real-time Monitoring</p>
+                </div>
+            </div>
+
+            <div id="view-contact" class="content-view" style="display: none;">
+                <div class="card text-card contact-card">
+                    <i class="fa-solid fa-envelope contact-icon"></i>
+                    <h2>Hubungi Tim Pengembang</h2>
+                    <p>Jika Anda memiliki pertanyaan teknis atau masalah mengenai sistem kendali, silakan hubungi koordinator proyek melalui email berikut:</p>
+                    <a href="mailto:naufal.jauhar10.j@gmail.com" class="email-link">naufal.jauhar10.j@gmail.com</a>
+                    <p style="margin-top: 30px; font-size: 14px; color: #888;">Kelompok 1 | FTE Telkom University</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="script.js"></script>
+    <script>
+        function toggleInputVisibility(inputId) {
+            const inputElement = document.getElementById(inputId);
+            const iconElement = event.currentTarget.querySelector('i');
+            if (inputElement.type === "password") {
+                inputElement.type = "text";
+                iconElement.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                inputElement.type = "password";
+                iconElement.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+    </script>
+</body>
+</html>

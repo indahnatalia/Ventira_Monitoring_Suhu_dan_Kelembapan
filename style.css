@@ -1,0 +1,157 @@
+/* ==========================================================
+   1. RESET & VARIABLE GLOBAL
+   ========================================================== */
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Urbanist', sans-serif; }
+
+body { background: #121212; color: #f5f5f5; overflow: hidden; }
+
+:root {
+    --bg-dark: #121212;
+    --surface: #1e1e1e;
+    --surface-light: #2a2a2a;
+    --primary: #deff9a;
+    --primary-dark: #b8db70;
+    --text: #f5f5f5;
+    --text-muted: #aaaaaa;
+}
+
+.screen-container { width: 100vw; height: 100vh; display: flex; }
+
+/* ==========================================================
+   2. LOGIN SCREEN
+   ========================================================== */
+#login-screen { justify-content: center; align-items: center; background: radial-gradient(circle at center, #1e1e1e, #0a0a0a); }
+.login-box { background: var(--surface); padding: 50px; border-radius: 16px; border: 1px solid #333; text-align: center; width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+.login-box h1 { color: var(--primary); font-size: 36px; margin-bottom: 5px; letter-spacing: 2px; }
+.login-box p { color: var(--text-muted); margin-bottom: 30px; }
+
+.input-group { position: relative; margin-bottom: 20px; }
+.input-group i { position: absolute; left: 15px; top: 15px; color: var(--primary); }
+.input-group input { width: 100%; padding: 15px 15px 15px 45px; background: var(--bg-dark); border: 1px solid #444; border-radius: 8px; color: white; font-size: 16px; outline: none; }
+.input-group input:focus { border-color: var(--primary); }
+
+.login-box button { width: 100%; padding: 15px; background: var(--primary); color: #000; font-weight: bold; font-size: 16px; border: none; border-radius: 8px; cursor: pointer; transition: 0.3s; }
+.login-box button:hover { background: var(--primary-dark); }
+.error-msg { color: #ff5555; margin-top: 15px; font-size: 14px; }
+
+/* ==========================================================
+   3. SIDEBAR & HEADER
+   ========================================================== */
+.sidebar { width: 260px; background: var(--surface); display: flex; flex-direction: column; border-right: 1px solid #333; flex-shrink: 0; }
+.logo { height: 90px; display: flex; align-items: center; justify-content: center; gap: 15px; border-bottom: 1px solid #333; }
+.logo h2 { font-size: 24px; color: var(--primary); letter-spacing: 2px; }
+.logo i { font-size: 28px; color: var(--primary); }
+
+.nav-links { flex-grow: 1; padding: 20px 0; overflow-y: auto; }
+.menu { padding: 16px 30px; font-size: 15px; font-weight: 500; color: var(--text-muted); cursor: pointer; transition: 0.3s; display: flex; align-items: center; gap: 15px; }
+.menu:hover, .menu.active { background: rgba(222,255,154,0.1); color: var(--primary); border-right: 4px solid var(--primary); }
+
+.logout-btn { padding: 20px 30px; cursor: pointer; color: #ff5555; font-weight: bold; border-top: 1px solid #333; display: flex; align-items: center; gap: 15px; flex-shrink: 0; }
+.logout-btn:hover { background: rgba(255,85,85,0.1); }
+
+.main { flex-grow: 1; display: flex; flex-direction: column; background: var(--bg-dark); overflow: hidden; }
+.header { height: 90px; display: flex; justify-content: space-between; align-items: center; padding: 0 40px; background: var(--surface); border-bottom: 1px solid #333; flex-shrink: 0; }
+.header h1 { font-size: 24px; font-weight: 500; }
+.user-profile { display: flex; align-items: center; gap: 10px; color: var(--primary); font-weight: bold; }
+
+.content-view { padding: 30px 40px; overflow-y: auto; height: calc(100vh - 90px); }
+
+/* ==========================================================
+   4. DASHBOARD — GAUGE MODULAR
+   ========================================================== */
+.node-grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 28px; align-items: start; }
+.node-block { display: flex; flex-direction: column; gap: 10px; }
+.gauge-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.section-title { font-size: 13px; font-weight: 700; color: var(--text-muted); letter-spacing: 1.5px; text-transform: uppercase; display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+.node-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.card { background: var(--surface); border-radius: 16px; border: 1px solid #333; padding: 20px; position: relative; }
+
+.gauge { position: relative; width: 100%; height: 150px; display: flex; justify-content: center; }
+.semi-circle { position: absolute; width: 160px; height: 80px; border: 18px solid var(--surface-light); border-bottom: none; border-radius: 150px 150px 0 0; top: 18px; }
+
+.needle { position: absolute; width: 4px; height: 65px; background: var(--primary); bottom: 44px; transform-origin: bottom center; border-radius: 4px; transition: transform 0.5s cubic-bezier(0.4, 2.5, 0.3, 1); z-index: 2; }
+.needle::after { content: ''; position: absolute; width: 14px; height: 14px; background: var(--primary); border-radius: 50%; bottom: -5px; left: -5px; }
+
+.title { position: absolute; bottom: 0; text-align: center; width: 100%; }
+.title h2 { font-size: 26px; color: var(--text); }
+.title p { font-size: 13px; color: var(--primary); font-weight: bold; }
+
+.loading-state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 60px 20px; color: var(--text-muted); font-size: 15px; }
+.loading-state i { font-size: 28px; }
+
+/* ==========================================================
+   5. GRAFIK HISTORIS — MODULAR PER NODE
+   ========================================================== */
+.time-range-bar { display: flex; align-items: center; gap: 16px; background: var(--surface); border: 1px solid #333; border-radius: 12px; padding: 14px 20px; margin-bottom: 24px; flex-wrap: wrap; }
+.time-range-label { font-size: 14px; font-weight: 600; color: var(--text-muted); display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.time-range-buttons { display: flex; gap: 8px; }
+.range-btn { padding: 7px 18px; border-radius: 8px; border: 1px solid #444; background: transparent; color: var(--text-muted); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+.range-btn:hover { border-color: var(--primary); color: var(--primary); }
+.range-btn.active { background: var(--primary); border-color: var(--primary); color: #000; }
+.time-range-info { margin-left: auto; font-size: 12px; color: #555; white-space: nowrap; }
+
+.chart-grid-container { display: flex; flex-direction: column; gap: 28px; }
+.chart-node-block { display: flex; flex-direction: column; gap: 14px; }
+.chart-node-header { display: flex; align-items: center; gap: 10px; }
+.chart-node-header h3 { font-size: 14px; font-weight: 700; color: var(--text-muted); letter-spacing: 1.5px; text-transform: uppercase; }
+.chart-node-body { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.chart-card-modular { height: 240px; padding: 16px; }
+
+/* ==========================================================
+   6. PENGATURAN & EXPORT
+   ========================================================== */
+.advanced-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: start; }
+.advanced-card { display: flex; flex-direction: column; padding: 30px !important; height: auto !important; }
+
+.card-header-v2 { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.card-icon-title { display: flex; align-items: center; gap: 12px; }
+.card-icon-title i { font-size: 22px; color: var(--primary); }
+.card-icon-title h2 { font-size: 20px; color: var(--text); font-weight: 700; }
+.card-subtitle-v2 { font-size: 14px; color: var(--text-muted); margin-bottom: 25px; line-height: 1.4; }
+
+.form-container-v2 { display: flex; flex-direction: column; gap: 20px; }
+.form-group-v2 { display: flex; flex-direction: column; gap: 8px; }
+.form-group-v2 label span { font-size: 15px; font-weight: bold; color: var(--text); display: block; }
+.form-group-v2 label small { font-size: 12px; color: var(--text-muted); display: block; margin-top: 2px; }
+
+.input-wrapper-v2 { position: relative; display: flex; align-items: center; }
+.input-wrapper-v2 input { width: 100%; padding: 12px 16px; background: var(--bg-dark); border: 1px solid #444; border-radius: 8px; font-size: 15px; color: #fff; outline: none; transition: all 0.2s; }
+.input-wrapper-v2 input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(222,255,154,0.1); }
+
+/* --- STYLE BARU UNTUK SELECT DROPDOWN EXPORT --- */
+.input-wrapper-v2 select { width: 100%; padding: 12px 16px; background: var(--bg-dark); border: 1px solid #444; border-radius: 8px; font-size: 15px; color: #fff; outline: none; cursor: pointer; transition: all 0.2s; appearance: none; -webkit-appearance: none; }
+.input-wrapper-v2 select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(222,255,154,0.1); }
+.input-wrapper-v2 select option { background: var(--bg-dark); color: #fff; }
+.select-icon { position: absolute; right: 16px; color: var(--text-muted); pointer-events: none; }
+
+.unit-addon { position: absolute; right: 16px; font-weight: bold; color: var(--text-muted); }
+.btn-toggle-view { position: absolute; right: 12px; background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 4px; }
+.btn-toggle-view:hover { color: var(--primary); }
+
+.date-range-grid-v2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+.info-box-v2 { display: flex; gap: 12px; background: rgba(46,117,89,0.1); border-left: 4px solid #50c878; padding: 15px; border-radius: 0 8px 8px 0; }
+.info-box-v2 i { color: #50c878; font-size: 16px; margin-top: 2px; }
+.info-box-v2 p { font-size: 13px; color: var(--text); line-height: 1.4; }
+
+.btn-primary-v2, .btn-success-v2 { width: 100%; padding: 14px; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; transition: all 0.2s; }
+.btn-primary-v2 { background: var(--primary); color: #000; }
+.btn-primary-v2:hover { background: var(--primary-dark); transform: translateY(-1px); }
+.btn-success-v2 { background: #50c878; color: #000; }
+.btn-success-v2:hover { background: #3fa15f; transform: translateY(-1px); }
+
+.status-message-v2 { font-size: 13px; font-weight: bold; text-align: center; margin-top: 5px; min-height: 18px; }
+.status-message-v2.success { color: #50c878; }
+.status-message-v2.error { color: #ff5555; }
+
+/* ==========================================================
+   7. ABOUT & CONTACT
+   ========================================================== */
+.text-card { padding: 40px; font-size: 18px; line-height: 1.6; color: #ccc; }
+.text-card h2 { color: var(--primary); margin-bottom: 20px; font-size: 28px; }
+.text-card p { margin-bottom: 15px; }
+.contact-card { text-align: center; }
+.contact-icon { font-size: 60px; color: var(--primary); margin-bottom: 20px; }
+.email-link { display: inline-block; background: rgba(222,255,154,0.1); color: var(--primary); padding: 15px 30px; border-radius: 30px; text-decoration: none; font-weight: bold; font-size: 20px; margin-top: 20px; border: 1px solid var(--primary); transition: 0.3s; }
+.email-link:hover { background: var(--primary); color: #000; }
